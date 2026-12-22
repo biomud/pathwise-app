@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NYC Database · PathWise</title>
+<link rel="icon" href="/pathwise.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f6;color:#152f35;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 4% 50px}
+a{color:#006d65;text-decoration:none}a:hover{text-decoration:underline}
+header,form,footer,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #d4e1df;padding-bottom:18px}header a{font-size:19px;font-weight:750;display:flex;gap:9px;align-items:center}
+small,p,summary{color:#50696d;font-size:14px}small{font-weight:600}
+h1{letter-spacing:-1px;font-size:clamp(26px,5vw,38px);margin:26px 0 0}h2{font-size:20px;margin:0}p{margin:4px 0 16px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+nav a,section{background:white;border:1px solid #d4e1df;border-radius:14px;padding:18px}
+nav a{color:#365359;font-weight:600}nav strong{display:block;font-size:26px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+nav [aria-current]{background:#075c56;color:white;border-color:#075c56}
+section{padding:22px}form{justify-content:flex-start;gap:8px;margin:12px 0 18px}
+input,button,footer a{font:inherit;border:1px solid #c6d8d6;padding:9px 13px;border-radius:9px;background:white;color:inherit}
+input{min-width:0;flex:1;max-width:360px}button{background:#006f65;color:white;cursor:pointer;border-color:transparent}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:11px 14px;border-bottom:1px solid #e3ebe9;text-align:left}th{background:#eaf3f1;color:#355a59}tr:hover{background:#f6faf9}
+footer{margin-top:20px}footer a{display:inline-block;margin-right:5px}summary{cursor:pointer;padding:12px 0}
+code{display:inline-block;margin:3px;padding:5px 8px;border-radius:6px;background:#e5eeeb}
+@media(max-width:620px){nav{gap:5px}nav a{font-size:12px;padding:10px 6px}nav strong{font-size:16px}section{padding:12px}td,th{padding:10px}input{font-size:16px}}
+</style>
+<main>
+<header><a href="/"><img src="/pathwise.svg" alt="" width="28">PathWise</a><small>PostgreSQL · Read-only</small></header>
+<h1>NYC Database</h1>
+<p>Explore the public datasets behind PathWise. Counts and rows come directly from Railway.</p>
+<nav aria-label="Datasets">
+{% for key, meta in tables.items() %}
+<a href="{{ url_for('viewer.database',table=key) }}" {% if key==table %}aria-current="page"{% endif %}>{{ meta[0] }}<strong>{{ '{:,}'.format(counts[key]) }}</strong></a>
+{% endfor %}
+</nav>
+<section>
+<div class="row"><h2>{{ tables[table][0] }}</h2><small>nyc.{{ table }}</small></div>
+<p>{{ tables[table][1] }}</p>
+{% if table=='reports' %}<p>IDs are local to this dataset. Coordinates are rounded to three decimals. Day runs from 6 AM to 8 PM, New York time.</p>{% endif %}
+<form method="get" role="search">
+<input type="hidden" name="table" value="{{ table }}">
+<input name="q" value="{{ q }}" placeholder="{{ tables[table][3] }}" aria-label="{{ tables[table][3] }}" {% if table=='reports' %}inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9"{% else %}maxlength="80"{% endif %}>
+<button>Search</button>{% if q %}<a href="?table={{ table }}">Clear</a>{% endif %}
+</form>
+<div class="row"><small>{{ '{:,}'.format(total) }} records</small><details><summary>Table structure</summary>{% for field in schema %}<code>{{ field }}</code>{% endfor %}</details></div>
+<div class="scroll"><table><thead><tr>{% for label in tables[table][2].split(',') %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+<tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value if value is not none else '—' }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="5">No matches. Try a different search.</td></tr>{% endfor %}</tbody></table></div>
+<footer><small>Page {{ '{:,}'.format(page) }} of {{ '{:,}'.format(pages) }}</small>
+<div>{% if page>1 %}<a href="{{ url_for('viewer.database',table=table,q=q,page=page-1) }}">← Previous</a>{% endif %}
+{% if page<pages %}<a href="{{ url_for('viewer.database',table=table,q=q,page=page+1) }}">Next →</a>{% endif %}</div></footer>
+</section>
+</main>
+</html>

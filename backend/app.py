@@ -14,10 +14,12 @@ from .detour import detour
 from .incidents import bp as incidents
 from .reports import bp as reports
 from .weather import bp as weather
+from .viewer import bp as viewer
 from .planner import MODES, plan, unavailable
 from .spatial import NY, borough, distance
 
 app = Flask(__name__, static_folder=None)
+app.register_blueprint(viewer)
 app.register_blueprint(incidents)
 app.register_blueprint(reports)
 app.register_blueprint(weather)
